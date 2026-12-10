@@ -14,7 +14,6 @@ h1{font-size:32px;line-height:1.3;margin:0;font-weight:650}
 .nav{display:flex;gap:30px;overflow:auto;scrollbar-width:thin}
 .nav a{flex:0 0 auto;color:var(--muted);text-decoration:none;padding:12px 0 13px;border-bottom:2px solid transparent;font-size:13px}
 .nav a:hover,.nav a:focus-visible{color:var(--teal);border-bottom-color:var(--teal)}
-.nav-group{flex:0 0 auto;align-self:center;color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.06em;padding-left:15px;border-left:1px solid var(--line)}
 main{padding-bottom:45px}
 .overview{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid var(--line);padding:24px 0 26px}
 .metric{padding:0 22px;min-width:0;border-right:1px solid var(--line)}
@@ -104,3 +103,12 @@ dialog[open]{display:flex;flex-direction:column}
 .index-flow-grid figcaption{font-size:16px;flex-wrap:wrap;gap:6px}
 .index-flow-grid .chart-note{font-size:14px;line-height:1.7}
 .index-flow-grid .chart-image{height:auto;aspect-ratio:var(--image-ratio)}
+
+/* Five top-level display groups. Subsections keep their own date and legacy id. */
+.section-group{margin-top:38px}
+.section-group>.section-heading h2{font-size:22px}
+.subsection{margin-top:24px}
+.subsection>.section-heading{border-bottom-color:#e7ecee}
+.subsection>.section-heading h2{font-size:17px}
+.subsection .chart-group-title{font-size:16px;margin:20px 0 10px}
+@media(max-width:600px){.section-group{margin-top:30px}.section-group>.section-heading h2{font-size:20px}.subsection{margin-top:20px}.subsection>.section-heading h2{font-size:16px}}

@@ -6,6 +6,17 @@
     const node = document.createElement(tag); node.className = className; node.textContent = value; return node;
   };
   const displayTitle = title => title.replace(/^\d+(?:\.\d+)+\s+/, '').replace(/(\s×\s)\d+(?:\.\d+)+\s+/, '$1');
+  // Single display config: the five top-level groups in reading order. It drives
+  // both the nav links and the body. Section ids are only read, never rewritten,
+  // so legacy anchors (#basis, #fx, #treasury, #warehouse, #zhongcai, #metals)
+  // keep working. A group with one section reuses that section anchor.
+  const DISPLAY_GROUPS = [
+    {id: 'equity', label: '股指', sections: ['equity']},
+    {id: 'funds', label: '资金流', sections: ['funds']},
+    {id: 'rates-fx', label: '利率与外汇', sections: ['treasury', 'fx']},
+    {id: 'commodity-market', label: '商品库存与价差', sections: ['warehouse', 'basis']},
+    {id: 'commodity-positions', label: '商品席位与持仓', sections: ['zhongcai', 'foreign', 'metals']}
+  ];
   document.getElementById('edition').textContent = `${data.edition} · 数据 ${data.dataStart} 至 ${data.dataEnd}`;
   function metrics(items) {
     const group = el('div', 'metrics');
@@ -144,31 +155,58 @@
     next.addEventListener('click', () => {page += 1; render();});
     container.append(toolbar, grid); render(); return container;
   }
-  data.sections.forEach(section => {
-    const node = el('section', 'section'); node.id = section.id;
+  function appendBlock(node, block) {
+    if (block.type === 'charts') {
+      const group = el('div', `chart-grid${block.ids.length === 1 ? ' single' : ''}`);
+      if (block.layout === 'index-flows') group.classList.add('index-flow-grid');
+      if (block.title) node.append(el('h3', 'chart-group-title', block.title));
+      if (block.note) node.append(el('p', 'section-note', block.note));
+      block.ids.forEach(id => group.append(chartNode(chartMap.get(id)))); node.append(group);
+    } else if (block.type === 'basis-gallery') node.append(basisGallery(block));
+    else if (block.type === 'commodity-spot') node.append(createCommoditySpot(block));
+    else if (block.type === 'table') node.append(tableNode(block));
+    else if (block.type === 'metrics') node.append(metrics(block.items));
+    else if (block.type === 'note') node.append(el('p', 'section-note', block.text));
+    else if (block.type === 'heading') node.append(el('h3', 'chart-group-title', block.text || block.title || ''));
+    else if (block.type === 'conclusions') {
+      const conclusions = el('div', 'conclusions');
+      if (block.title) conclusions.append(el('h3', '', displayTitle(block.title)));
+      const list = el('ul'); block.items.forEach(item => list.append(el('li', '', item))); conclusions.append(list); node.append(conclusions);
+    }
+  }
+  function sectionNode(section, subsection = false) {
+    const node = el('section', subsection ? 'section subsection' : 'section'); node.id = section.id;
     const heading = el('header', 'section-heading');
     heading.append(el('h2', '', displayTitle(section.title)), el('span', '', `数据截至 ${section.date}`));
     node.append(heading);
-    section.blocks.forEach(block => {
-      if (block.type === 'charts') {
-        const group = el('div', `chart-grid${block.ids.length === 1 ? ' single' : ''}`);
-        if (block.layout === 'index-flows') group.classList.add('index-flow-grid');
-        if (block.title) node.append(el('h3', 'chart-group-title', block.title));
-        if (block.note) node.append(el('p', 'section-note', block.note));
-        block.ids.forEach(id => group.append(chartNode(chartMap.get(id)))); node.append(group);
-      } else if (block.type === 'basis-gallery') node.append(basisGallery(block));
-      else if (block.type === 'commodity-spot') node.append(createCommoditySpot(block));
-      else if (block.type === 'table') node.append(tableNode(block));
-      else if (block.type === 'metrics') node.append(metrics(block.items));
-      else if (block.type === 'note') node.append(el('p', 'section-note', block.text));
-      else if (block.type === 'conclusions') {
-        const conclusions = el('div', 'conclusions');
-        if (block.title) conclusions.append(el('h3', '', displayTitle(block.title)));
-        const list = el('ul'); block.items.forEach(item => list.append(el('li', '', item))); conclusions.append(list); node.append(conclusions);
-      }
-    });
-    document.getElementById('sections').append(node);
+    section.blocks.forEach(block => appendBlock(node, block));
+    return node;
+  }
+  const sectionsById = new Map(data.sections.map(section => [section.id, section]));
+  const groups = DISPLAY_GROUPS
+    .map(group => ({...group, items: group.sections.map(id => sectionsById.get(id)).filter(Boolean)}))
+    .filter(group => group.items.length);
+  const sectionsRoot = document.getElementById('sections');
+  const nav = document.getElementById('nav');
+  groups.forEach(group => {
+    const link = el('a', '', group.label); link.href = `#${group.id}`; nav.append(link);
+    // Flat vs grouped comes from the config, not the loaded data: if one source
+    // section is missing, the surviving subsections still keep their own anchors.
+    if (group.sections.length === 1) {
+      const node = sectionNode(group.items[0]); node.id = group.id; sectionsRoot.append(node);
+      return;
+    }
+    const node = el('section', 'section section-group'); node.id = group.id;
+    const heading = el('header', 'section-heading');
+    heading.append(el('h2', '', group.label));
+    node.append(heading);
+    group.items.forEach(section => node.append(sectionNode(section, true)));
+    sectionsRoot.append(node);
   });
+  // Config drift is silent in the UI, so surface unplaced sections in the console.
+  const placed = new Set(groups.flatMap(group => group.items.map(section => section.id)));
+  const unplaced = data.sections.filter(section => !placed.has(section.id)).map(section => section.id);
+  if (unplaced.length) console.warn(`未纳入展示的 section：${unplaced.join(', ')}`);
   document.getElementById('zoom-in').addEventListener('click', () => applyZoom(zoom * 1.5));
   document.getElementById('zoom-out').addEventListener('click', () => applyZoom(zoom / 1.5));
   document.getElementById('zoom-fit').addEventListener('click', fit);

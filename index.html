@@ -11,7 +11,7 @@
   <script defer src="site-data.js?v=20261210"></script>
   <link rel="stylesheet" href="commodity-spot.css">
   <script defer src="commodity-spot.js"></script>
-  <script defer src="dashboard.js"></script>
+  <script defer src="dashboard.js?v=topics5"></script>
 </head>
 <body>
   <header class="masthead">
@@ -20,10 +20,7 @@
       <p class="edition" id="edition"></p>
     </div>
   </header>
-  <div class="nav-shell"><nav class="nav" aria-label="研究分类">
-    <a href="#equity">股指与市场</a><a href="#funds">资金流向</a><a href="#basis">跨期价差</a><a href="#treasury">美债期限结构</a>
-    <a href="#warehouse">仓单库存</a><span class="nav-group">核心席位</span><a href="#zhongcai">中财期货</a><a href="#foreign">外资席位</a>
-  </nav></div>
+  <div class="nav-shell"><nav class="nav" id="nav" aria-label="研究分类"></nav></div>
   <main>
     <section class="overview" id="overview" aria-label="关键指标"></section>
     <div id="sections"></div>
