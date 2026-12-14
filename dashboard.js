@@ -167,7 +167,11 @@
     else if (block.type === 'table') node.append(tableNode(block));
     else if (block.type === 'metrics') node.append(metrics(block.items));
     else if (block.type === 'note') node.append(el('p', 'section-note', block.text));
-    else if (block.type === 'heading') node.append(el('h3', 'chart-group-title', block.text || block.title || ''));
+    else if (block.type === 'heading') {
+      const heading = el('h3', 'chart-group-title', block.text || block.title || '');
+      if (block.id) heading.id = block.id;
+      node.append(heading);
+    }
     else if (block.type === 'conclusions') {
       const conclusions = el('div', 'conclusions');
       if (block.title) conclusions.append(el('h3', '', displayTitle(block.title)));
@@ -177,7 +181,10 @@
   function sectionNode(section, subsection = false) {
     const node = el('section', subsection ? 'section subsection' : 'section'); node.id = section.id;
     const heading = el('header', 'section-heading');
-    heading.append(el('h2', '', displayTitle(section.title)), el('span', '', `数据截至 ${section.date}`));
+    heading.append(el('h2', '', displayTitle(section.title)));
+    if (!section.blocks.some(block => block.id === 'commodity-oi')) {
+      heading.append(el('span', '', `数据截至 ${section.date}`));
+    }
     node.append(heading);
     section.blocks.forEach(block => appendBlock(node, block));
     return node;
