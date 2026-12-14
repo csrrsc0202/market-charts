@@ -13,7 +13,7 @@
   const DISPLAY_GROUPS = [
     {id: 'equity', label: '股指', sections: ['equity']},
     {id: 'funds', label: '资金流', sections: ['funds']},
-    {id: 'rates-fx', label: '利率与外汇', sections: ['treasury', 'fx']},
+    {id: 'rates-fx', label: '利率与外汇', sections: ['treasury', 'fx', 'credit']},
     {id: 'commodity-market', label: '商品库存与价差', sections: ['warehouse', 'basis']},
     {id: 'commodity-positions', label: '商品席位与持仓', sections: ['zhongcai', 'foreign', 'metals']}
   ];
