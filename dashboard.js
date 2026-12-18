@@ -6,7 +6,7 @@
     const node = document.createElement(tag); node.className = className; node.textContent = value; return node;
   };
   const displayTitle = title => title.replace(/^\d+(?:\.\d+)+\s+/, '').replace(/(\s×\s)\d+(?:\.\d+)+\s+/, '$1');
-  // Single display config: the five top-level groups in reading order. It drives
+  // Single display config: the six top-level groups in reading order. It drives
   // both the nav links and the body. Section ids are only read, never rewritten,
   // so legacy anchors (#basis, #fx, #treasury, #warehouse, #zhongcai, #metals)
   // keep working. A group with one section reuses that section anchor.
@@ -15,7 +15,8 @@
     {id: 'funds', label: '资金流', sections: ['funds']},
     {id: 'rates-fx', label: '利率与外汇', sections: ['treasury', 'fx', 'credit']},
     {id: 'commodity-market', label: '商品库存与价差', sections: ['warehouse', 'basis']},
-    {id: 'commodity-positions', label: '商品席位与持仓', sections: ['zhongcai', 'foreign', 'metals']}
+    {id: 'commodity-positions', label: '商品席位与持仓', sections: ['zhongcai', 'foreign', 'metals']},
+    {id: 'all-weather', label: '大类资产配置', sections: ['all-weather']}
   ];
   document.getElementById('edition').textContent = `${data.edition} · 数据 ${data.dataStart} 至 ${data.dataEnd}`;
   function metrics(items) {
